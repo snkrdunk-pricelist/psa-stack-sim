@@ -99,7 +99,7 @@ a{color:var(--gold-deep)}
       <div class="cardbox" id="cardbox">
         <div class="cardname" id="cName">— カードを選んでください —</div>
         <div class="cardrow"><span class="k">ジャンル</span><span class="v" id="cGame">-</span></div>
-        <div class="cardrow"><span class="k">素体A</span><span class="v" id="cA">-</span></div>
+        <div class="cardrow"><span class="k">素体A(台帳)</span><span class="v" id="cA">-</span></div>
         <div class="cardrow"><span class="k">PSA10</span><span class="v" id="cP10">-</span></div>
         <div class="cardrow"><span class="k">PSA9</span><span class="v" id="cP9">-</span></div>
         <div class="cardrow"><span class="k">gem率(台帳)</span><span class="v" id="cGem">-</span></div>
@@ -107,6 +107,7 @@ a{color:var(--gold-deep)}
     </div>
     <div class="panel">
       <div class="ptitle">入力</div>
+      <div class="field"><label>素体A価格 ¥ <span style="color:var(--faint);font-size:11px">既定=台帳の実売中央値・変更可</span></label><input id="A" type="number" value="0" min="0" step="100"></div>
       <div class="row">
         <div class="field"><label>N（積む枚数）</label><input id="N" type="number" value="100" min="1" step="1"></div>
         <div class="field"><label>gem率 (0–1)</label><input id="gem" type="number" value="0.7" min="0" max="1" step="0.01"></div>
@@ -163,7 +164,7 @@ a{color:var(--gold-deep)}
 </div>
 
 <footer>
-  価格は台帳の「出品最安」。gem率はみンポケ(ポケ)/GemRate(一部)実測、無ければ既定。回転は考慮しない「1バッチの期待値」。<br>
+  価格は台帳の実売中央値（素体Aは編集可・既定=台帳値）。gem率はみンポケ(ポケ)/GemRate(一部)実測、無ければ既定。回転は考慮しない「1バッチの期待値」。<br>
   前提値はすべて利用者が編集可。投資助言ではありません。
 </footer>
 </div>
@@ -209,6 +210,7 @@ function selectCard(card){
   $('cP9').textContent=card.p9?yen(card.p9):'-';
   $('cGem').textContent=card.gem?(card.gem).toFixed(2):'(無 → 既定使用)';
   if(card.gem>0) $('gem').value=card.gem;
+  $('A').value=card.a||0;   // 素体A入力欄を台帳値で初期化(以後ユーザー編集可)
   $('cardbox').classList.remove('flash');void $('cardbox').offsetWidth;$('cardbox').classList.add('flash');
   $('search').value=card.name+' ['+card.id+']';
   calc();
@@ -231,11 +233,13 @@ function simulate(A,P10,P9,N,gem,fee,gfee){
 
 function calc(){
   var card=CARDS[$('search').value]||BYID[String($('search').value)];
-  var A=card?card.a:0, P10=card?card.p10:0, P9=card?card.p9:0;
+  var P10=card?card.p10:0, P9=card?card.p9:0;
+  var A=val('A');   // 素体A=入力欄の値(既定は台帳値、ユーザー編集可)
   var N=val('N'), gem=val('gem'), fee=val('fee'), gfee=feeOf(plan);
   $('swv').textContent=Math.round(val('sw')*100)+'%';
   $('sgv').textContent=Math.round(val('sg')*100)+'%';
-  if(!card||!A){$('verdictTxt').textContent='カードを選んでください';return;}
+  if(!card){$('verdictTxt').textContent='カードを選んでください';return;}
+  if(!A){$('verdictTxt').textContent='素体A価格を入力してください';return;}
   var r=simulate(A,P10,P9,N,gem,fee,gfee);
   var ok=r.final>0;
   var vd=$('verdict'); vd.className='verdict '+(ok?'v-pos':'v-neg');
@@ -275,7 +279,7 @@ $('search').addEventListener('change',function(){
   var card=CARDS[$('search').value]; if(card) selectCard(card);
   else if(BYID[String($('search').value)]) selectCard(BYID[String($('search').value)]);
 });
-['N','gem','fee','fx','sw','sg','u_reg','u_exp','u_se'].forEach(function(id){$(id).addEventListener('input',calc);});
+['A','N','gem','fee','fx','sw','sg','u_reg','u_exp','u_se'].forEach(function(id){$(id).addEventListener('input',calc);});
 loadData();
 </script>
 </body>
